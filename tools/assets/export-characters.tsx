@@ -5,15 +5,14 @@
  *   npm run assets                 # everything -> Google Drive + repo web assets
  *   npm run assets -- --out <dir>  # write marketing files to <dir>/<topic> instead (e.g. a scratch dir)
  *
- * Drive destinations come from the owner's helper (never hand-built):
- *   ~/.claude/skills/project-assets/assetpath.sh OnceALiar marketing <characters|promo-art|app-icon>
+ * Drive destinations come from the asset-path helper script set in $ASSET_PATH_HELPER:
+ *   $ASSET_PATH_HELPER OnceALiar marketing <characters|promo-art|app-icon>
  *   npm run assets -- --no-repo    # skip client/public + landing/img copies
  *
  * Fonts: uses Impact / Arial Black / Courier New (macOS system fonts) for headlines.
  */
 import { existsSync, mkdirSync, writeFileSync, statSync, readdirSync } from 'fs';
 import { execFileSync } from 'child_process';
-import { homedir } from 'os';
 import { join, resolve } from 'path';
 import sharp from 'sharp';
 import { ALL_AVATARS, AVATARS, AVATAR_INFO, PLAYER_COLORS } from '@oncealiar/shared';
@@ -21,7 +20,7 @@ import { MOODS } from '../../client/src/components/avatars/kit';
 import { characterSvg, place, rasterize, PC } from './render';
 
 const ROOT = resolve(__dirname, '../..');
-const HELPER = join(homedir(), '.claude/skills/project-assets/assetpath.sh');
+const HELPER = process.env.ASSET_PATH_HELPER ?? '';
 
 const args = process.argv.slice(2);
 const outArg = args.indexOf('--out');
@@ -31,7 +30,9 @@ const REPO = !args.includes('--no-repo');
 /** Destination folder for a marketing topic. */
 function topicDir(topic: string): string {
   if (OUT_BASE) return join(OUT_BASE, topic);
-  if (!existsSync(HELPER)) throw new Error(`Asset helper not found: ${HELPER} (use --out <dir>)`);
+  if (!HELPER || !existsSync(HELPER)) {
+    throw new Error('Set ASSET_PATH_HELPER to the asset-path helper script, or pass --out <dir>');
+  }
   return execFileSync(HELPER, ['OnceALiar', 'marketing', topic], { encoding: 'utf8' }).trim();
 }
 

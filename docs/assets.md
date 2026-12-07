@@ -10,8 +10,8 @@ npm run assets -- --no-repo     # don't touch client/public
 ```
 
 It uses `react-dom/server` + `@resvg/resvg-js` + `sharp` (root devDependencies) and the
-macOS Impact / Courier New system fonts for headlines. Drive folders come from
-`~/.claude/skills/project-assets/assetpath.sh OnceALiar marketing <topic>`; each folder
+macOS Impact / Courier New system fonts for headlines. Drive folders come from the
+helper script in `$ASSET_PATH_HELPER` (`$ASSET_PATH_HELPER OnceALiar marketing <topic>`); each folder
 has a README.txt. Marketing PNGs are not committed.
 
 ## Google Drive: `My Drive/Dev Assets/OnceALiar/marketing/`
